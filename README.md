@@ -1,8 +1,37 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Portfolio Website
+
+A modern, responsive portfolio website built with Next.js, TypeScript, Tailwind CSS, and Framer Motion.
+
+## Features
+
+- ✨ **Modern Design** - Clean, minimal design with gradient accents
+- 🎨 **Smooth Animations** - Framer Motion animations throughout
+- 📱 **Fully Responsive** - Mobile-first design that works on all devices
+- 🌙 **Dark Mode** - Automatic dark mode support
+- ⚡ **Fast Performance** - Optimized with Next.js 16
+- 🎯 **SEO Friendly** - Built-in SEO optimization
+
+## Sections
+
+1. **Hero Section** - Animated background with introduction and CTA buttons
+2. **About Section** - Bio, education, and experience timeline
+3. **Skills Section** - Technical skills with progress bars and icons
+4. **Projects Section** - Project showcase with filtering
+5. **Contact Section** - Contact form and social media links
 
 ## Getting Started
 
-First, run the development server:
+### Installation
+
+```bash
+npm install
+# or
+yarn install
+# or
+pnpm install
+```
+
+### Development
 
 ```bash
 npm run dev
@@ -10,27 +39,99 @@ npm run dev
 yarn dev
 # or
 pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) to see your portfolio.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Build
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run build
+npm start
+```
 
-## Learn More
+## Customization
 
-To learn more about Next.js, take a look at the following resources:
+### 1. Update Personal Information
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+**Hero Section** (`src/components/Hero.tsx`):
+- Change name: Line 72 - `"Hi, I'm Your Name"`
+- Change tagline: Line 81 - `"Full Stack Developer"`
+- Update description: Line 90
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+**About Section** (`src/components/About.tsx`):
+- Update bio: Lines 60-68
+- Update education: Lines 10-20
+- Update experience: Lines 22-33
 
-## Deploy on Vercel
+**Contact Section** (`src/components/Contact.tsx`):
+- Update email: Line 60 - `"your.email@example.com"`
+- Update phone: Line 72 - `"+1 (234) 567-890"`
+- Update location: Line 84 - `"Your City, Country"`
+- Update social links: Lines 42-47
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### 2. Update Skills
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Edit `src/components/Skills.tsx`:
+- Modify the `skills` array (lines 20-32)
+- Add/remove skills as needed
+- Adjust skill levels (0-100)
+
+### 3. Update Projects
+
+Edit `src/components/Projects.tsx`:
+- Modify the `projects` array (lines 20-60)
+- Add your project details
+- Update GitHub and live demo links
+- Add project images to `public/images/`
+
+### 4. Update Metadata
+
+Edit `src/app/layout.tsx`:
+- Update title: Line 18
+- Update description: Line 19
+
+### 5. Add Your Images
+
+1. Create `public/images/` folder
+2. Add your profile photo and project images
+3. Update image paths in components
+
+## Color Scheme
+
+The portfolio uses a blue-to-purple gradient theme. To change colors:
+
+1. Update gradient classes in components (search for `from-blue-600 to-purple-600`)
+2. Modify `globals.css` for global color changes
+
+## Deployment
+
+### Deploy to Vercel
+
+1. Push your code to GitHub
+2. Import your repository on [Vercel](https://vercel.com)
+3. Vercel will automatically deploy your portfolio
+
+Or use Vercel CLI:
+
+```bash
+npm i -g vercel
+vercel
+```
+
+## Technologies Used
+
+- **Next.js 16** - React framework
+- **TypeScript** - Type safety
+- **Tailwind CSS 4** - Styling
+- **Framer Motion** - Animations
+- **React Icons** - Icon library
+- **Lucide React** - Additional icons
+
+## License
+
+MIT License - feel free to use this portfolio for your own projects!
+
+## Support
+
+If you have any questions or need help customizing your portfolio, feel free to open an issue or reach out!
