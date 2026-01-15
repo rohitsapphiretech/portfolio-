@@ -17,30 +17,29 @@ export default function Home() {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    // Check if page is already loaded
-    if (document.readyState === 'complete') {
-      setIsLoading(false);
-    } else {
-      window.addEventListener('load', () => setIsLoading(false));
-      return () => window.removeEventListener('load', () => setIsLoading(false));
-    }
+    // Always start at top on initial mount
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
   }, []);
 
   return (
     <>
-      {isLoading && <Loading />}
-      <BackgroundAnimation />
-      <main className="min-h-screen relative">
-        <Navbar />
-        <Hero />
-        <About />
-        <Skills />
-        <Projects />
-        <WhyHireMe />
-        <HaveAnIdea />
-        <Contact />
-        <Footer />
-      </main>
+      {isLoading && <Loading onComplete={() => setIsLoading(false)} />}
+      {!isLoading && (
+        <>
+          <BackgroundAnimation />
+          <main className="min-h-screen relative">
+            <Navbar />
+            <Hero />
+            <About />
+            <Skills />
+            <Projects />
+            <WhyHireMe />
+            <HaveAnIdea />
+            <Contact />
+            <Footer />
+          </main>
+        </>
+      )}
     </>
   );
 }

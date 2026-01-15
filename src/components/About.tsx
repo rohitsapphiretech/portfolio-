@@ -183,7 +183,7 @@ export default function About() {
                   <motion.div
                     key={`edu-${index}`}
                     variants={itemVariants}
-                    className={`relative flex items-center ${
+                    className={`relative flex items-center pl-16 md:pl-0 ${
                       index % 2 === 0 ? 'md:flex-row' : 'md:flex-row-reverse'
                     }`}
                   >
@@ -227,7 +227,7 @@ export default function About() {
                   <motion.div
                     key={`train-${index}`}
                     variants={itemVariants}
-                    className={`relative flex items-center ${
+                    className={`relative flex items-center pl-16 md:pl-0 ${
                       (index + eduLength) % 2 === 0 ? 'md:flex-row' : 'md:flex-row-reverse'
                     }`}
                   >
@@ -271,7 +271,7 @@ export default function About() {
                   <motion.div
                     key={`exp-${index}`}
                     variants={itemVariants}
-                    className={`relative flex items-center ${
+                    className={`relative flex items-center pl-16 md:pl-0 ${
                       (index + totalLength) % 2 === 0 ? 'md:flex-row' : 'md:flex-row-reverse'
                     }`}
                   >

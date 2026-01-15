@@ -3,10 +3,15 @@
 import { motion } from 'framer-motion';
 import { useEffect, useState } from 'react';
 
-export default function Loading() {
-  const [isLoading, setIsLoading] = useState(true);
-  const [progress, setProgress] = useState(0);
+type LoadingProps = {
+  onComplete?: () => void;
+};
+
+export default function Loading({ onComplete }: Readonly<LoadingProps>) {
+  const [progress, setProgress] = useState(1);
   const [loadingText, setLoadingText] = useState('Initializing...');
+  const isDone = progress >= 100;
+  const counterText = String(Math.min(100, progress)).padStart(2, '0');
 
   const loadingMessages = [
     'Initializing...',
@@ -17,243 +22,90 @@ export default function Loading() {
   ];
 
   useEffect(() => {
-    // Progress animation
-    const progressInterval = setInterval(() => {
-      setProgress((prev) => {
-        if (prev >= 100) {
-          clearInterval(progressInterval);
-          return 100;
-        }
-        const newProgress = prev + 2;
-        
-        // Update loading text based on progress
-        if (newProgress < 20) {
-          setLoadingText(loadingMessages[0]);
-        } else if (newProgress < 40) {
-          setLoadingText(loadingMessages[1]);
-        } else if (newProgress < 60) {
-          setLoadingText(loadingMessages[2]);
-        } else if (newProgress < 80) {
-          setLoadingText(loadingMessages[3]);
-        } else {
-          setLoadingText(loadingMessages[4]);
-        }
-        
-        return newProgress;
-      });
-    }, 40);
+    // Start from top, and prevent scroll while loading
+    globalThis.scrollTo?.({ top: 0, left: 0, behavior: 'auto' });
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
 
-    // Simulate loading time
-    const timer = setTimeout(() => {
-      setIsLoading(false);
-    }, 2500);
+    const progressInterval = globalThis.setInterval(() => {
+      setProgress((prev) => {
+        const next = Math.min(100, prev + 1);
+
+        // Update loading text based on progress
+        if (next < 20) setLoadingText(loadingMessages[0]);
+        else if (next < 40) setLoadingText(loadingMessages[1]);
+        else if (next < 60) setLoadingText(loadingMessages[2]);
+        else if (next < 80) setLoadingText(loadingMessages[3]);
+        else setLoadingText(loadingMessages[4]);
+
+        return next;
+      });
+    }, 25);
 
     return () => {
-      clearTimeout(timer);
-      clearInterval(progressInterval);
+      globalThis.clearInterval(progressInterval);
+      document.body.style.overflow = previousOverflow;
     };
   }, []);
 
-  if (!isLoading) return null;
+  useEffect(() => {
+    if (progress < 100) return;
+
+    // Ensure final state and open portfolio from top
+    globalThis.scrollTo?.({ top: 0, left: 0, behavior: 'auto' });
+    const t = globalThis.setTimeout(() => onComplete?.(), 250);
+    return () => globalThis.clearTimeout(t);
+  }, [onComplete, progress]);
 
   return (
     <motion.div
       initial={{ opacity: 1 }}
-      animate={{ opacity: 0 }}
+      animate={{ opacity: isDone ? 0 : 1 }}
       exit={{ opacity: 0 }}
-      transition={{ duration: 0.5, delay: 2 }}
+      transition={isDone ? { duration: 0.45, delay: 0.1 } : { duration: 0 }}
       className="fixed inset-0 z-50 flex items-center justify-center bg-gradient-to-br from-blue-50 via-white to-purple-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900"
     >
-      {/* Animated Background Blobs */}
-      <div className="absolute inset-0 overflow-hidden">
+      <div className="relative z-10 w-full max-w-sm px-4">
         <motion.div
-          className="absolute top-20 left-20 w-72 h-72 bg-blue-400 rounded-full mix-blend-multiply filter blur-xl opacity-20"
-          animate={{
-            x: [0, 100, 0],
-            y: [0, 50, 0],
-            scale: [1, 1.2, 1],
-          }}
-          transition={{
-            duration: 8,
-            repeat: Infinity,
-            ease: "easeInOut",
-          }}
-        />
-        <motion.div
-          className="absolute top-40 right-20 w-72 h-72 bg-purple-400 rounded-full mix-blend-multiply filter blur-xl opacity-20"
-          animate={{
-            x: [0, -100, 0],
-            y: [0, 50, 0],
-            scale: [1, 1.2, 1],
-          }}
-          transition={{
-            duration: 8,
-            repeat: Infinity,
-            ease: "easeInOut",
-            delay: 2,
-          }}
-        />
-        <motion.div
-          className="absolute -bottom-8 left-1/2 w-72 h-72 bg-pink-400 rounded-full mix-blend-multiply filter blur-xl opacity-20"
-          animate={{
-            x: [0, 50, 0],
-            y: [0, -50, 0],
-            scale: [1, 1.2, 1],
-          }}
-          transition={{
-            duration: 8,
-            repeat: Infinity,
-            ease: "easeInOut",
-            delay: 4,
-          }}
-        />
-      </div>
-
-      <div className="relative z-10 text-center px-4 w-full max-w-md">
-        {/* Portfolio Loading Title with Crazy Animation */}
-        <motion.div
-          initial={{ scale: 0.5, opacity: 0, y: -50 }}
-          animate={{ scale: 1, opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, type: "spring", stiffness: 100 }}
-          className="mb-6 md:mb-8"
+          initial={{ opacity: 0, y: 12, scale: 0.98 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={{ duration: 0.25 }}
+          className="rounded-2xl border border-black/10 dark:border-white/10 bg-white/85 dark:bg-gray-900/75 backdrop-blur-xl shadow-2xl"
         >
-          <motion.h1
-            className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold mb-3 bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 bg-clip-text text-transparent"
-            animate={{
-              backgroundPosition: ['0%', '100%', '0%'],
-            }}
-            transition={{
-              duration: 3,
-              repeat: Infinity,
-              ease: "linear",
-            }}
-            style={{
-              backgroundSize: '200%',
-            }}
-          >
-            <motion.span
-              animate={{ 
-                rotate: [0, 5, -5, 0],
-              }}
-              transition={{
-                duration: 2,
-                repeat: Infinity,
-                ease: "easeInOut",
-              }}
-            >
-              Portfolio
-            </motion.span>
-            {' '}
-            <motion.span
-              animate={{ 
-                rotate: [0, -5, 5, 0],
-              }}
-              transition={{
-                duration: 2,
-                repeat: Infinity,
-                ease: "easeInOut",
-                delay: 0.5,
-              }}
-            >
-              Loading
-            </motion.span>
-          </motion.h1>
-          
-          <motion.p
-            className="text-sm sm:text-base md:text-lg text-gray-600 dark:text-gray-300 mt-2 font-medium"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.3 }}
-          >
-            Software Engineer
-          </motion.p>
-        </motion.div>
+          <div className="px-6 py-7 text-center">
+            <div className="text-sm font-semibold text-gray-700 dark:text-gray-200">
+              {isDone ? 'Success' : 'Loading'}
+            </div>
 
-        {/* Crazy Animated Spinner */}
-        <motion.div
-          className="flex justify-center items-center gap-2 mb-6 md:mb-8"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.5 }}
-        >
-          {[0, 1, 2, 3, 4].map((index) => (
             <motion.div
-              key={index}
-              className="w-3 h-3 sm:w-4 sm:h-4 md:w-5 md:h-5 bg-gradient-to-r from-blue-600 to-purple-600 rounded-full shadow-lg"
-              animate={{
-                y: [0, -30, 0],
-                scale: [1, 1.5, 1],
-                opacity: [0.3, 1, 0.3],
-                rotate: [0, 180, 360],
-              }}
-              transition={{
-                duration: 1,
-                repeat: Infinity,
-                delay: index * 0.15,
-                ease: "easeInOut",
-              }}
-            />
-          ))}
-        </motion.div>
-
-        {/* Loading Text Animation */}
-        <motion.div
-          className="mb-4 h-6 sm:h-7"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.7 }}
-        >
-          <motion.p
-            key={loadingText}
-            className="text-sm sm:text-base md:text-lg font-semibold text-gray-700 dark:text-gray-300"
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            transition={{ duration: 0.3 }}
-          >
-            {loadingText}
-          </motion.p>
-        </motion.div>
-
-        {/* Animated Progress Bar */}
-        <motion.div
-          className="w-full max-w-xs sm:max-w-sm md:max-w-md mx-auto"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.9 }}
-        >
-          <div className="flex justify-between items-center mb-2">
-            <span className="text-xs sm:text-sm text-gray-600 dark:text-gray-400 font-medium">
-              Progress
-            </span>
-            <motion.span
-              className="text-xs sm:text-sm font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent"
-              key={progress}
-              initial={{ scale: 1.2 }}
-              animate={{ scale: 1 }}
+              className="mt-3"
+              animate={isDone ? { scale: 1 } : { scale: [1, 1.03, 1] }}
+              transition={isDone ? { duration: 0.2 } : { duration: 1.1, repeat: Infinity, ease: 'easeInOut' }}
             >
-              {progress}%
-            </motion.span>
-          </div>
-          <div className="w-full h-2 sm:h-3 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden shadow-inner">
-            <motion.div
-              className="h-full bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 rounded-full relative"
-              initial={{ width: 0 }}
-              animate={{ width: `${progress}%` }}
-              transition={{ duration: 0.3, ease: "easeOut" }}
-            >
-              <motion.div
-                className="absolute inset-0 bg-white opacity-40"
-                animate={{
-                  x: ['-100%', '100%'],
-                }}
-                transition={{
-                  duration: 1.5,
-                  repeat: Infinity,
-                  ease: "linear",
-                }}
-              />
+              <div className="text-2xl font-bold tracking-tight bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 bg-clip-text text-transparent">
+                {isDone ? 'Opening My Projects…' : loadingText}
+              </div>
             </motion.div>
+
+            <div className="mt-5">
+              <div className="h-2 w-full rounded-full bg-black/10 dark:bg-white/10 overflow-hidden">
+                <motion.div
+                  className="h-full rounded-full bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600"
+                  initial={{ width: 0 }}
+                  animate={{ width: `${Math.min(100, progress)}%` }}
+                  transition={{ duration: 0.2, ease: 'easeOut' }}
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="border-t border-black/10 dark:border-white/10 px-6 py-4">
+            <div className="flex items-center justify-between text-xs text-gray-600 dark:text-gray-400">
+              <span>Counter</span>
+              <span className="font-bold tabular-nums">
+                {counterText} / 100
+              </span>
+            </div>
           </div>
         </motion.div>
       </div>
