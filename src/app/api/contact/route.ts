@@ -12,6 +12,15 @@ function isValidEmail(email: string) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
 
+function escapeHtml(input: string) {
+  return input
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#039;');
+}
+
 export async function POST(req: Request) {
   let body: unknown;
   try {
@@ -61,9 +70,9 @@ export async function POST(req: Request) {
   const resend = new Resend(resendApiKey);
 
   try {
-    const subject = `Portfolio contact: ${safeName}`;
+    const subject = `New portfolio message from ${safeName}`;
     const text = [
-      `You received a new message from your portfolio contact form.`,
+      `New message from your portfolio contact form`,
       ``,
       `Name: ${safeName}`,
       `Email: ${safeEmail}`,
@@ -71,15 +80,66 @@ export async function POST(req: Request) {
       `Message:`,
       safeMessage,
       ``,
-      `---`,
       `Sent via portfolio website`,
     ].join('\n');
+
+    const safeNameHtml = escapeHtml(safeName);
+    const safeEmailHtml = escapeHtml(safeEmail);
+    const safeMessageHtml = escapeHtml(safeMessage).replaceAll('\n', '<br/>');
+
+    const html = `<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>${escapeHtml(subject)}</title>
+  </head>
+  <body style="margin:0;padding:0;background:#f6f7fb;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#0f172a;">
+    <div style="max-width:640px;margin:0 auto;padding:24px;">
+      <div style="background:#ffffff;border:1px solid #e5e7eb;border-radius:16px;overflow:hidden;">
+        <div style="padding:18px 20px;background:linear-gradient(90deg,#2563eb,#7c3aed,#db2777);color:#fff;">
+          <div style="font-size:14px;opacity:.95;">Portfolio Contact</div>
+          <div style="font-size:20px;font-weight:700;line-height:1.2;margin-top:6px;">New message received</div>
+        </div>
+
+        <div style="padding:20px;">
+          <div style="display:flex;gap:12px;flex-wrap:wrap;">
+            <div style="flex:1;min-width:240px;padding:12px 14px;border:1px solid #e5e7eb;border-radius:12px;background:#fafafa;">
+              <div style="font-size:12px;color:#475569;">Name</div>
+              <div style="font-size:14px;font-weight:600;margin-top:4px;">${safeNameHtml}</div>
+            </div>
+            <div style="flex:1;min-width:240px;padding:12px 14px;border:1px solid #e5e7eb;border-radius:12px;background:#fafafa;">
+              <div style="font-size:12px;color:#475569;">Email</div>
+              <div style="font-size:14px;font-weight:600;margin-top:4px;">
+                <a href="mailto:${safeEmailHtml}" style="color:#2563eb;text-decoration:none;">${safeEmailHtml}</a>
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-top:14px;padding:14px;border:1px solid #e5e7eb;border-radius:12px;background:#ffffff;">
+            <div style="font-size:12px;color:#475569;margin-bottom:8px;">Message</div>
+            <div style="font-size:14px;line-height:1.6;white-space:normal;">${safeMessageHtml}</div>
+          </div>
+
+          <div style="margin-top:18px;font-size:12px;color:#64748b;">
+            Reply directly to this email to respond to <strong>${safeNameHtml}</strong>.
+          </div>
+        </div>
+      </div>
+
+      <div style="text-align:center;margin-top:14px;font-size:12px;color:#94a3b8;">
+        Sent via your portfolio website
+      </div>
+    </div>
+  </body>
+</html>`;
 
     const { error } = await resend.emails.send({
       from: fromEmail,
       to: [toEmail],
       subject,
       text,
+      html,
       replyTo: safeEmail,
     });
 
